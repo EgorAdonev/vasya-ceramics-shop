@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вася Керамика — Promo Animation</title>
+  <script src="assets/vasya-ceramic/vendor/react.production.min.js"></script>
+  <script src="assets/vasya-ceramic/vendor/react-dom.production.min.js"></script>
+  <script src="assets/vasya-ceramic/vendor/babel.min.js"></script>
+  <style>
+    :root {
+      --sand: #ece0d2;
+      --mauve: #7c664d;
+      --terra: #e3a36e;
+      --earth: #573d21;
+      --cobalt: #203b90;
+      --sage: #d8deb7;
+      --white: #ffffff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #ece0d2; overflow: hidden; font-family: 'Roboto Condensed', sans-serif; }
+
+    .scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+    /* Scene 1 animations */
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes lineGrow { from { width: 0; } to { width: 120px; } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* Scene 2 */
+    @keyframes cardUp { from { opacity: 0; transform: translateY(60px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Scene 3 */
+    @keyframes slowZoom { from { transform: scale(1.12); } to { transform: scale(1); } }
+
+    /* Scene 4 */
+    @keyframes lockupIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+    @keyframes lineGrow2 { from { width: 0; } to { width: 200px; } }
+
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .delay-4 { animation-delay: 0.4s; }
+    .delay-5 { animation-delay: 0.5s; }
+    .delay-6 { animation-delay: 0.6s; }
+    .delay-7 { animation-delay: 0.7s; }
+    .delay-8 { animation-delay: 0.8s; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    function App() {
+      const [scene, setScene] = useState(0);
+      const [key, setKey] = useState(0);
+      const timerRef = useRef(null);
+
+      useEffect(() => {
+        const durations = [2500, 2500, 2500, 2500];
+        function next(i) {
+          if (i >= 4) return;
+          setScene(i);
+          setKey(k => k + 1);
+          timerRef.current = setTimeout(() => next(i + 1), durations[i]);
+        }
+        timerRef.current = setTimeout(() => next(1), durations[0]);
+        return () => clearTimeout(timerRef.current);
+      }, []);
+
+      return (
+        <div style={{ position: 'fixed', inset: 0, background: '#ece0d2', display: 'flex', flexDirection: 'column' }}>
+          <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
+            <div style={{
+              position: 'absolute', top: '50%', left: '50%',
+              transform: 'translate(-50%, -50%)',
+              width: 1920, height: 1080,
+              background: '#ece0d2',
+              overflow: 'hidden',
+            }}>
+              {scene === 0 && <Scene1 key={key} />}
+              {scene === 1 && <Scene2 key={key} />}
+              {scene === 2 && <Scene3 key={key} />}
+              {scene === 3 && <Scene4 key={key} />}
+            </div>
+          </div>
+          {/* Controls */}
+          <div style={{
+            position: 'fixed', bottom: 0, left: 0, right: 0,
+            background: 'rgba(0,0,0,0.85)', padding: '10px 20px',
+            display: 'flex', alignItems: 'center', gap: 12, color: '#fff', fontSize: 12,
+            fontFamily: 'ui-monospace, monospace',
+          }}>
+            {['Brand', 'Каталог', 'Hero', 'Lockup'].map((name, i) => (
+              <button key={i} onClick={() => { setScene(i); setKey(k => k + 1); clearTimeout(timerRef.current); }}
+                style={{
+                  background: scene === i ? 'rgba(255,255,255,0.2)' : 'none',
+                  border: '1px solid rgba(255,255,255,0.3)',
+                  color: '#fff', padding: '4px 12px', borderRadius: 4, cursor: 'pointer', fontSize: 11,
+                }}>
+                {i + 1}. {name}
+              </button>
+            ))}
+            <span style={{ marginLeft: 'auto', opacity: 0.5 }}>Scene {scene + 1}/4</span>
+          </div>
+        </div>
+      );
+    }
+
+    /* ===== SCENE 1: Brand Reveal ===== */
+    function Scene1() {
+      return (
+        <div className="scene" style={{ background: '#ece0d2' }}>
+          <div style={{
+            width: 120, height: 1.5, background: '#e3a36e', marginBottom: 28, opacity: 0.7,
+            animation: 'lineGrow 0.8s cubic-bezier(0.16,1,0.3,1) 0.2s both',
+          }} />
+          <h1 style={{
+            fontFamily: "'Playfair Display', Georgia, serif",
+            fontSize: 72, fontWeight: 400, color: '#573d21',
+            letterSpacing: '0.03em', lineHeight: 1.1,
+            animation: 'fadeUp 0.8s cubic-bezier(0.16,1,0.3,1) 0.1s both',
+          }}>
+            Вася Керамика
+          </h1>
+          <p style={{
+            fontFamily: "'Roboto Condensed', sans-serif",
+            fontSize: 16, fontWeight: 300, letterSpacing: '0.18em',
+            textTransform: 'uppercase', color: '#7c664d', marginTop: 20,
+            animation: 'fadeUp 0.7s cubic-bezier(0.16,1,0.3,1) 0.5s both',
+          }}>
+            Ручная работа · Каждая вещь уникальна
+          </p>
+        </div>
+      );
+    }
+
+    /* ===== SCENE 2: Product Grid ===== */
+    function Scene2() {
+      const products = [
+        { img: 'assets/photo_5246766924388047483_y.jpg', label: 'Чашечка Роза' },
+        { img: 'assets/photo_5246766924388047481_y.jpg', label: 'Кружка Х.. и Сердечки' },
+        { img: 'assets/photo_5246766924388047482_y.jpg', label: 'Ваза Бант' },
+        { img: 'assets/photo_5246766924388047480_y.jpg', label: 'Ваза Фасетка' },
+      ];
+
+      return (
+        <div className="scene" style={{ background: '#ece0d2' }}>
+          <p style={{
+            fontFamily: "'Roboto Condensed', sans-serif",
+            fontSize: 12, letterSpacing: '0.18em', textTransform: 'uppercase',
+            color: '#e3a36e', marginBottom: 8,
+            animation: 'fadeIn 0.5s ease 0.1s both',
+          }}>Коллекция</p>
+          <h2 style={{
+            fontFamily: "'Playfair Display', Georgia, serif",
+            fontSize: 36, fontWeight: 400, color: '#573d21', marginBottom: 40,
+            animation: 'fadeIn 0.5s ease 0.15s both',
+          }}>Каждая вещь — неповторимая история</h2>
+          <div style={{ display: 'flex', gap: 20 }}>
+            {products.map((p, i) => (
+              <div key={i} style={{
+                width: 200, background: '#fff', overflow: 'hidden',
+                animation: `cardUp 0.6s cubic-bezier(0.16,1,0.3,1) ${0.2 + i * 0.1}s both`,
+              }}>
+                <div style={{
+                  height: 200, background: '#f3f3f3',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  overflow: 'hidden',
+                }}>
+                  <img src={p.img} alt={p.label}
+                    style={{
+                      width: '100%', height: '100%', objectFit: 'cover',
+                    }}
+                  />
+                </div>
+                <div style={{ padding: '12px 14px' }}>
+                  <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 15, color: '#573d21' }}>{p.label}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    /* ===== SCENE 3: Hero Product ===== */
+    function Scene3() {
+      return (
+        <div className="scene" style={{ background: '#ece0d2', overflow: 'hidden' }}>
+          <div style={{
+            position: 'absolute', inset: 0,
+            backgroundImage: 'url(assets/vasya-ceramic/hero-flowers.jpg)',
+            backgroundSize: 'cover', backgroundPosition: 'center',
+            animation: 'slowZoom 2.5s cubic-bezier(0.16,1,0.3,1) both',
+            opacity: 0.4,
+          }} />
+          <div style={{
+            position: 'absolute', inset: 0,
+            background: 'linear-gradient(135deg, rgba(236,224,210,0.88) 0%, rgba(236,224,210,0.3) 50%, rgba(236,224,210,0.88) 100%)',
+          }} />
+          <div style={{ position: 'relative', zIndex: 2, textAlign: 'center' }}>
+            <p style={{
+              fontFamily: "'Roboto Condensed', sans-serif",
+              fontSize: 13, letterSpacing: '0.15em', textTransform: 'uppercase',
+              color: '#e3a36e', marginBottom: 12,
+              animation: 'fadeUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both',
+            }}>Ручная работа</p>
+            <h2 style={{
+              fontFamily: "'Playfair Display', Georgia, serif",
+              fontSize: 52, fontWeight: 400, fontStyle: 'italic',
+              color: '#573d21', lineHeight: 1.15, marginBottom: 16,
+              animation: 'fadeUp 0.7s cubic-bezier(0.16,1,0.3,1) 0.3s both',
+            }}>Сделано с любовью</h2>
+            <p style={{
+              fontFamily: "'Roboto Condensed', sans-serif",
+              fontSize: 17, color: '#7c664d', maxWidth: 400, lineHeight: 1.6, margin: '0 auto 28px',
+              animation: 'fadeUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.45s both',
+            }}>Чашки, вазы и тарелки, которые согревают душу утром и украшают каждый день</p>
+            <div style={{
+              display: 'inline-block', fontFamily: "'Roboto Condensed', sans-serif",
+              fontSize: 13, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase',
+              color: '#fff', background: '#203b90', padding: '14px 40px', borderRadius: 41,
+              animation: 'fadeUp 0.5s cubic-bezier(0.16,1,0.3,1) 0.6s both',
+            }}>Смотреть каталог</div>
+          </div>
+        </div>
+      );
+    }
+
+    /* ===== SCENE 4: Brand Lockup ===== */
+    function Scene4() {
+      return (
+        <div className="scene" style={{
+          background: '#ece0d2',
+          animation: 'lockupIn 0.8s cubic-bezier(0.16,1,0.3,1) both',
+        }}>
+          <div style={{
+            width: 60, height: 60, borderRadius: '50%', background: '#d8deb7',
+            marginBottom: 24, opacity: 0.6,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+          }}>
+            <div style={{ width: 30, height: 30, borderRadius: '50%', background: '#e3a36e', opacity: 0.5 }} />
+          </div>
+          <h1 style={{
+            fontFamily: "'Playfair Display', Georgia, serif",
+            fontSize: 56, fontWeight: 400, color: '#573d21',
+            letterSpacing: '0.03em', marginBottom: 12,
+          }}>Вася Керамика</h1>
+          <div style={{
+            height: 1.5, background: '#e3a36e', marginBottom: 16, opacity: 0.6,
+            animation: 'lineGrow2 0.8s cubic-bezier(0.16,1,0.3,1) 0.3s both',
+          }} />
+          <p style={{
+            fontFamily: "'Roboto Condensed', sans-serif",
+            fontSize: 14, letterSpacing: '0.12em', textTransform: 'uppercase',
+            color: '#7c664d', marginBottom: 32,
+            animation: 'fadeIn 0.6s ease 0.5s both',
+          }}>Ручная керамика · Москва</p>
+          <p style={{
+            fontFamily: "'Roboto Condensed', sans-serif",
+            fontSize: 15, letterSpacing: '0.06em', color: '#203b90',
+            animation: 'fadeIn 0.5s ease 0.7s both',
+          }}>vasya-ceramics.ru</p>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

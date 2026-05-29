@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вася Керамика — ручная работа</title>
+
+  <script src="assets/vasya-ceramic/vendor/react.production.min.js"></script>
+  <script src="assets/vasya-ceramic/vendor/react-dom.production.min.js"></script>
+  <script src="assets/vasya-ceramic/vendor/babel.min.js"></script>
+
+  <style>
+    /* ========================================
+       VASYA CERAMICA — Design Tokens
+       ========================================
+       ASSUMPTIONS:
+       1. Color palette:混合 Fallen Grape (#ece0d2 warm base) + Flowers For Society (#203b90 cobalt accent)
+       2. Typography: Playfair Display (substitute Romie) + Roboto Condensed (substitute Arial Narrow)
+       3. Border radius: hybrid — cards 0px (Fallen Grape honesty), buttons 41px (FFS organic softness)
+       4. No shadows — flat, natural aesthetic (Fallen Grape principle)
+       5. Comfortable density: section gap 50px, card padding 30px
+       6. Product photos: placeholders marked [ФОТО ЗАМЕНИТЬ] — user will provide real images
+       7. Hero image: Unsplash stock floral ceramic (will be replaced with user's hero shot)
+       8. Text content: realistic Russian copy for handmade ceramics shop
+       ======================================== */
+    :root {
+      --desert-sand: #ece0d2;
+      --warm-clay: #e1c6ab;
+      --vineyard-mauve: #7c664d;
+      --terra-cotta: #e3a36e;
+      --deep-earth: #573d21;
+      --deep-cobalt: #203b90;
+      --pale-sage: #d8deb7;
+      --cloud-cover: #f3f3f3;
+      --white-canvas: #ffffff;
+
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body: 'Roboto Condensed', 'Arial Narrow', sans-serif;
+
+      --section-gap: 60px;
+      --card-padding: 0px;
+      --element-gap: 12px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--desert-sand);
+      color: var(--vineyard-mauve);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Selection color */
+    ::selection {
+      background: var(--terra-cotta);
+      color: var(--white-canvas);
+    }
+
+    @media (max-width: 600px) {
+      .nav-inner { padding: 12px 16px !important; }
+      .nav-links { display: none !important; }
+      .section-pad { padding: 40px 16px !important; }
+      .delivery-grid { grid-template-columns: 1fr !important; }
+      .about-grid { grid-template-columns: 1fr !important; gap: 32px !important; }
+      .footer-inner { padding: 32px 16px !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    // ========================================
+    // COMPONENTS
+    // ========================================
+
+    // --- Navigation ---
+    function Nav() {
+      const [scrolled, setScrolled] = React.useState(false);
+
+      React.useEffect(() => {
+        const onScroll = () => setScrolled(window.scrollY > 40);
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+      }, []);
+
+      return (
+        <nav className="nav-inner" style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          zIndex: 100,
+          padding: '16px 48px',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          background: scrolled ? 'rgba(236, 224, 210, 0.95)' : 'transparent',
+          backdropFilter: scrolled ? 'blur(12px)' : 'none',
+          transition: 'background 0.4s ease, backdrop-filter 0.4s ease',
+          borderBottom: scrolled ? '1px solid rgba(124, 102, 77, 0.12)' : '1px solid transparent',
+        }}>
+          <div style={{
+            fontFamily: 'var(--font-display)',
+            fontSize: 22,
+            fontWeight: 700,
+            color: 'var(--deep-earth)',
+            letterSpacing: '0.02em',
+            cursor: 'pointer',
+          }}>
+            Вася Керамика
+          </div>
+          <div className="nav-links" style={{ display: 'flex', gap: 32, alignItems: 'center' }}>
+            {['Каталог', 'О нас', 'Доставка'].map(item => (
+              <a key={item} href={`#${item.toLowerCase()}`} style={{
+                fontFamily: 'var(--font-body)',
+                fontSize: 14,
+                fontWeight: 400,
+                color: 'var(--vineyard-mauve)',
+                textDecoration: 'none',
+                letterSpacing: '0.04em',
+                textTransform: 'uppercase',
+                transition: 'color 0.2s',
+                cursor: 'pointer',
+              }}
+              onMouseEnter={e => e.target.style.color = 'var(--deep-cobalt)'}
+              onMouseLeave={e => e.target.style.color = 'var(--vineyard-mauve)'}
+              >
+                {item}
+              </a>
+            ))}
+            <button style={{
+              fontFamily: 'var(--font-body)',
+              fontSize: 13,
+              fontWeight: 700,
+              color: 'var(--white-canvas)',
+              background: 'var(--deep-cobalt)',
+              border: 'none',
+              borderRadius: 41,
+              padding: '10px 28px',
+              letterSpacing: '0.05em',
+              textTransform: 'uppercase',
+              cursor: 'pointer',
+              transition: 'transform 0.2s, box-shadow 0.2s',
+            }}
+            onMouseEnter={e => { e.target.style.transform = 'scale(1.04)'; }}
+            onMouseLeave={e => { e.target.style.transform = 'scale(1)'; }}
+            >
+              Корзина
+            </button>
+          </div>
+        </nav>
+      );
+    }
+
+    // --- Hero Section ---
+    function Hero() {
+      const [visible, setVisible] = React.useState(false);
+      React.useEffect(() => { setTimeout(() => setVisible(true), 100); }, []);
+
+      return (
+        <section style={{
+          position: 'relative',
+          height: '100vh',
+          minHeight: 600,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          overflow: 'hidden',
+          background: 'var(--desert-sand)',
+        }}>
+          {/* Background image */}
+          <div style={{
+            position: 'absolute',
+            inset: 0,
+            backgroundImage: 'url(assets/vasya-ceramic/hero-flowers.jpg)',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            opacity: visible ? 0.35 : 0,
+            transition: 'opacity 1.2s ease',
+          }} />
+
+          {/* Gradient overlay */}
+          <div style={{
+            position: 'absolute',
+            inset: 0,
+            background: `linear-gradient(
+              180deg,
+              rgba(236, 224, 210, 0.3) 0%,
+              rgba(236, 224, 210, 0.0) 30%,
+              rgba(236, 224, 210, 0.0) 70%,
+              rgba(236, 224, 210, 0.8) 100%
+            )`,
+          }} />
+
+          {/* Content */}
+          <div style={{
+            position: 'relative',
+            zIndex: 2,
+            textAlign: 'center',
+            maxWidth: 800,
+            padding: '0 24px',
+            opacity: visible ? 1 : 0,
+            transform: visible ? 'translateY(0)' : 'translateY(30px)',
+            transition: 'all 1s ease 0.3s',
+          }}>
+            <p style={{
+              fontFamily: 'var(--font-body)',
+              fontSize: 13,
+              fontWeight: 400,
+              letterSpacing: '0.15em',
+              textTransform: 'uppercase',
+              color: 'var(--vineyard-mauve)',
+              marginBottom: 16,
+              opacity: visible ? 1 : 0,
+              transition: 'opacity 0.8s ease 0.5s',
+            }}>
+              Ручная работа · Каждая вещь уникальна
+            </p>
+            <h1 style={{
+              fontFamily: 'var(--font-display)',
+              fontSize: 'clamp(42px, 6vw, 72px)',
+              fontWeight: 400,
+              lineHeight: 1.1,
+              color: 'var(--deep-earth)',
+              letterSpacing: '0.02em',
+              marginBottom: 24,
+            }}>
+              Керамика,<br />
+              <em style={{ fontStyle: 'italic', color: '#6b4226' }}>сделанная с любовью</em>
+            </h1>
+            <p style={{
+              fontFamily: 'var(--font-body)',
+              fontSize: 17,
+              lineHeight: 1.7,
+              color: 'var(--vineyard-mauve)',
+              maxWidth: 500,
+              margin: '0 auto 36px',
+              opacity: 0.85,
+            }}>
+              Чашки, вазы и тарелки, которые согревают утром и украшают каждый день. Каждая деталь — вручную.
+            </p>
+            <div style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
+              <a href="#каталог" style={{
+                display: 'inline-block',
+                fontFamily: 'var(--font-body)',
+                fontSize: 14,
+                fontWeight: 700,
+                color: 'var(--white-canvas)',
+                background: 'var(--deep-cobalt)',
+                border: 'none',
+                borderRadius: 41,
+                padding: '14px 40px',
+                letterSpacing: '0.06em',
+                textTransform: 'uppercase',
+                textDecoration: 'none',
+                cursor: 'pointer',
+                transition: 'transform 0.2s',
+              }}
+              onMouseEnter={e => e.target.style.transform = 'scale(1.04)'}
+              onMouseLeave={e => e.target.style.transform = 'scale(1)'}
+              >
+                Смотреть каталог
+              </a>
+              <a href="#о нас" style={{
+                display: 'inline-block',
+                fontFamily: 'var(--font-body)',
+                fontSize: 14,
+                fontWeight: 400,
+                color: 'var(--vineyard-mauve)',
+                background: 'transparent',
+                border: `1px solid var(--vineyard-mauve)`,
+                borderRadius: 41,
+                padding: '14px 36px',
+                letterSpacing: '0.04em',
+                textDecoration: 'none',
+                cursor: 'pointer',
+                transition: 'all 0.2s',
+              }}
+              onMouseEnter={e => { e.target.style.background = 'var(--vineyard-mauve)'; e.target.style.color = 'var(--white-canvas)'; }}
+              onMouseLeave={e => { e.target.style.background = 'transparent'; e.target.style.color = 'var(--vineyard-mauve)'; }}
+              >
+                Узнать больше
+              </a>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    // --- Product Card ---
+    function ProductCard({ product, index }) {
+      const [hovered, setHovered] = React.useState(false);
+      const [visible, setVisible] = React.useState(false);
+
+      React.useEffect(() => {
+        const timer = setTimeout(() => setVisible(true), 200 + index * 150);
+        return () => clearTimeout(timer);
+      }, [index]);
+
+      return (
+        <div
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          style={{
+            background: 'var(--white-canvas)',
+            borderRadius: 0,
+            overflow: 'hidden',
+            cursor: 'pointer',
+            opacity: visible ? 1 : 0,
+            transform: visible
+              ? (hovered ? 'translateY(-4px)' : 'translateY(0)')
+              : 'translateY(20px)',
+            transition: 'opacity 0.6s ease, transform 0.4s ease',
+          }}
+        >
+          {/* Image container */}
+          <div style={{
+            position: 'relative',
+            paddingTop: '110%',
+            background: 'var(--cloud-cover)',
+            overflow: 'hidden',
+          }}>
+            {product.image ? (
+              <img
+                src={product.image}
+                alt={product.name}
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  transition: 'transform 0.6s ease',
+                  transform: hovered ? 'scale(1.05)' : 'scale(1)',
+                }}
+              />
+            ) : (
+              <div style={{
+                position: 'absolute',
+                inset: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexDirection: 'column',
+                gap: 8,
+                color: 'var(--vineyard-mauve)',
+                opacity: 0.5,
+              }}>
+                <div style={{
+                  width: 48,
+                  height: 48,
+                  border: '2px dashed var(--vineyard-mauve)',
+                  borderRadius: 4,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: 20,
+                }}>+</div>
+                <span style={{ fontSize: 12, letterSpacing: '0.05em' }}>ФОТО ЗАМЕНИТЬ</span>
+              </div>
+            )}
+            {/* Tag */}
+            {product.tag && (
+              <span style={{
+                position: 'absolute',
+                top: 12,
+                left: 12,
+                fontFamily: 'var(--font-body)',
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+                color: 'var(--deep-earth)',
+                background: 'var(--pale-sage)',
+                padding: '4px 10px',
+              }}>
+                {product.tag}
+              </span>
+            )}
+          </div>
+
+          {/* Info */}
+          <div style={{ padding: '16px 14px 20px' }}>
+            <h3 style={{
+              fontFamily: 'var(--font-display)',
+              fontSize: 18,
+              fontWeight: 400,
+              color: 'var(--deep-earth)',
+              marginBottom: 6,
+              lineHeight: 1.3,
+            }}>
+              {product.name}
+            </h3>
+            <p style={{
+              fontFamily: 'var(--font-body)',
+              fontSize: 13,
+              color: 'var(--vineyard-mauve)',
+              marginBottom: 12,
+              lineHeight: 1.5,
+              opacity: 0.8,
+            }}>
+              {product.desc}
+            </p>
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}>
+              <span style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: 20,
+                fontWeight: 700,
+                color: 'var(--deep-earth)',
+              }}>
+                {product.price}
+              </span>
+              <button style={{
+                fontFamily: 'var(--font-body)',
+                fontSize: 12,
+                fontWeight: 700,
+                color: 'var(--deep-cobalt)',
+                background: 'transparent',
+                border: `1px solid var(--deep-cobalt)`,
+                borderRadius: 41,
+                padding: '8px 20px',
+                letterSpacing: '0.04em',
+                textTransform: 'uppercase',
+                cursor: 'pointer',
+                transition: 'all 0.2s',
+              }}
+              onMouseEnter={e => { e.target.style.background = 'var(--deep-cobalt)'; e.target.style.color = 'var(--white-canvas)'; }}
+              onMouseLeave={e => { e.target.style.background = 'transparent'; e.target.style.color = 'var(--deep-cobalt)'; }}
+              >
+                В корзину
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- Catalog Section ---
+    function Catalog() {
+      const products = [
+        {
+          id: 1,
+          name: 'Чашечка Роза',
+          desc: 'Нежная формовка в виде цветка розы. Каждая уникальна.',
+          price: '3 200 ₽',
+          tag: 'Хит',
+          image: 'assets/photo_5246766924388047483_y.jpg',
+        },
+        {
+          id: 2,
+          name: 'Кружка «Сердечки»',
+          desc: 'Светло-зелёная кружка с ручкой-крестом и чёрными сердечками.',
+          price: '2 800 ₽',
+          tag: null,
+          image: 'assets/photo_5246766924388047481_y.jpg',
+        },
+        {
+          id: 3,
+          name: 'Ваза «Бант»',
+          desc: 'Бирюзовая ваза с рельефным бантом. Глазурованная вручную.',
+          price: '4 500 ₽',
+          tag: 'Новинка',
+          image: 'assets/photo_5246766924388047482_y.jpg',
+        },
+        {
+          id: 4,
+          name: 'Ваза Фасетка',
+          desc: 'Геометричная ваза яркого оранжевого цвета. Яркий акцент интерьера.',
+          price: '5 100 ₽',
+          tag: null,
+          image: 'assets/photo_5246766924388047480_y.jpg',
+        },
+        {
+          id: 5,
+          name: 'Набор чашек',
+          desc: 'Две чашки с блюдцами в пастельных тонах. Идеально для утра.',
+          price: '5 600 ₽',
+          tag: null,
+          image: 'assets/vasya-ceramic/catalog-1.jpg',
+        },
+        {
+          id: 6,
+          name: 'Цветочный сервиз',
+          desc: 'Тарелки с цветочным орнаментом. Каждая расписана вручную.',
+          price: '7 200 ₽',
+          tag: 'Лимитка',
+          image: 'assets/vasya-ceramic/catalog-2.jpg',
+        },
+      ];
+
+      return (
+        <section id="каталог" className="section-pad" style={{
+          padding: '60px 48px',
+          maxWidth: 1200,
+          margin: '0 auto',
+        }}>
+          {/* Section header */}
+          <div style={{ textAlign: 'center', marginBottom: 48 }}>
+            <p style={{
+              fontFamily: 'var(--font-body)',
+              fontSize: 12,
+              letterSpacing: '0.15em',
+              textTransform: 'uppercase',
+              color: 'var(--terra-cotta)',
+              marginBottom: 12,
+            }}>
+              Коллекция
+            </p>
+            <h2 style={{
+              fontFamily: 'var(--font-display)',
+              fontSize: 'clamp(32px, 4vw, 48px)',
+              fontWeight: 400,
+              color: 'var(--deep-earth)',
+              letterSpacing: '0.02em',
+              lineHeight: 1.2,
+            }}>
+              Каждая вещь — история
+            </h2>
+          </div>
+
+          {/* Product grid */}
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+            gap: 24,
+          }}>
+            {products.map((p, i) => (
+              <ProductCard key={p.id} product={p} index={i} />
+            ))}
+          </div>
+        </section>
+      );
+    }
+
+    // --- About Section ---
+    function About() {
+      return (
+        <section id="о нас" className="section-pad" style={{
+          padding: '60px 48px',
+          background: 'var(--cloud-cover)',
+        }}>
+          <div className="about-grid" style={{
+            maxWidth: 900,
+            margin: '0 auto',
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: 60,
+            alignItems: 'center',
+          }}>
+            {/* Image placeholder */}
+            <div style={{
+              aspectRatio: '4/5',
+              background: 'var(--desert-sand)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexDirection: 'column',
+              gap: 12,
+              color: 'var(--vineyard-mauve)',
+              opacity: 0.5,
+            }}>
+              <div style={{
+                width: 64,
+                height: 64,
+                border: '2px dashed var(--vineyard-mauve)',
+                borderRadius: 4,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 24,
+              }}>+</div>
+              <span style={{ fontSize: 13, letterSpacing: '0.05em' }}>ФОТО </span>
+            </div>
+
+            <div>
+              <p style={{
+                fontFamily: 'var(--font-body)',
+                fontSize: 12,
+                letterSpacing: '0.15em',
+                textTransform: 'uppercase',
+                color: 'var(--terra-cotta)',
+                marginBottom: 12,
+              }}>
+                О нас
+              </p>
+              <h2 style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: 'clamp(28px, 3.5vw, 40px)',
+                fontWeight: 400,
+                color: 'var(--deep-earth)',
+                lineHeight: 1.2,
+                marginBottom: 20,
+              }}>
+                Каждая деталь<br />сделана вручную
+              </h2>
+              <p style={{
+                fontFamily: 'var(--font-body)',
+                fontSize: 16,
+                lineHeight: 1.7,
+                color: 'var(--vineyard-mauve)',
+                marginBottom: 16,
+              }}>
+                Я — Вася, и я делаю керамику. Изготавливаю по одному изделию - качественно, с душой и полностью вручную. Каждая чашка проходит через мои руки десятки раз, прежде чем стать той самой, которую вы видите сейчас.
+              </p>
+              <p style={{
+                fontFamily: 'var(--font-body)',
+                fontSize: 16,
+                lineHeight: 1.7,
+                color: 'var(--vineyard-mauve)',
+                marginBottom: 24,
+              }}>
+                Никаких двух одинаковых вещей. Каждый оттенок глазури — это характер.
+              </p>
+              <div style={{ display: 'flex', gap: 32 }}>
+                {[
+                  { num: 'более 30', label: 'изделий' },
+                  { num: '100%', label: 'изготовленно вручную' },
+                ].map(s => (
+                  <div key={s.label}>
+                    <div style={{
+                      fontFamily: 'var(--font-display)',
+                      fontSize: 28,
+                      fontWeight: 700,
+                      color: 'var(--deep-earth)',
+                    }}>{s.num}</div>
+                    <div style={{
+                      fontFamily: 'var(--font-body)',
+                      fontSize: 12,
+                      letterSpacing: '0.05em',
+                      textTransform: 'uppercase',
+                      color: 'var(--vineyard-mauve)',
+                      opacity: 0.7,
+                    }}>{s.label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    // --- Delivery Section ---
+    function Delivery() {
+      const items = [
+        { title: 'Доставка', text: 'По Москве — бесплатно. По России — от 350 ₽. Упаковываем бережно, каждая вещь в пузырьках.' },
+        { title: 'Оплата', text: 'Картой на сайте, переводом или при получении. Наложенным платежом — по договорённости.' },
+        { title: 'Возврат', text: 'Если не понравилось — вернём деньги в течение 14 дней. Без вопросов.' },
+      ];
+
+      return (
+        <section id="доставка" className="section-pad" style={{
+          padding: '60px 48px',
+          maxWidth: 1000,
+          margin: '0 auto',
+        }}>
+          <div style={{ textAlign: 'center', marginBottom: 40 }}>
+            <h2 style={{
+              fontFamily: 'var(--font-display)',
+              fontSize: 'clamp(28px, 3.5vw, 40px)',
+              fontWeight: 400,
+              color: 'var(--deep-earth)',
+            }}>
+              Просто и честно
+            </h2>
+          </div>
+          <div className="delivery-grid" style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: 32,
+          }}>
+            {items.map(item => (
+              <div key={item.title} style={{
+                padding: '28px 24px',
+                borderTop: `2px solid var(--pale-sage)`,
+              }}>
+                <h3 style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: 20,
+                  fontWeight: 400,
+                  color: 'var(--deep-earth)',
+                  marginBottom: 12,
+                }}>
+                  {item.title}
+                </h3>
+                <p style={{
+                  fontFamily: 'var(--font-body)',
+                  fontSize: 15,
+                  lineHeight: 1.7,
+                  color: 'var(--vineyard-mauve)',
+                }}>
+                  {item.text}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      );
+    }
+
+    // --- Footer ---
+    function Footer() {
+      return (
+        <footer className="footer-inner" style={{
+          padding: '40px 48px',
+          borderTop: `1px solid rgba(124, 102, 77, 0.15)`,
+        }}>
+          <div style={{
+            maxWidth: 1200,
+            margin: '0 auto',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}>
+            <div style={{
+              fontFamily: 'var(--font-display)',
+              fontSize: 18,
+              color: 'var(--deep-earth)',
+              opacity: 0.6,
+            }}>
+              Вася Керамика
+            </div>
+            <div style={{
+              fontFamily: 'var(--font-body)',
+              fontSize: 13,
+              color: 'var(--vineyard-mauve)',
+              opacity: 0.5,
+              letterSpacing: '0.03em',
+            }}>
+              Ручная работа · 2026
+            </div>
+          </div>
+        </footer>
+      );
+    }
+
+    // --- App ---
+    function App() {
+      return (
+        <div>
+          <Nav />
+          <Hero />
+          <Catalog />
+          <About />
+          <Delivery />
+          <Footer />
+        </div>
+      );
+    }
+
+    // --- Render ---
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
